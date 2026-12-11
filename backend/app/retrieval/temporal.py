@@ -38,7 +38,7 @@ _NON_TEMPORAL_NUMBER_PREFIX_RE = re.compile(
     re.IGNORECASE,
 )
 _CURRENT_CUE_RE = re.compile(
-    r"\b(?:current|currently|latest|today|today's|right\s+now|presently|as\s+of\s+today)\b",
+    r"\b(?:current|currently|latest|today|today's|right\s+now|present|presently|as\s+of\s+today)\b",
     re.IGNORECASE,
 )
 _COMPARISON_CUE_RE = re.compile(

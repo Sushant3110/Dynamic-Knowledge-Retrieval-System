@@ -1,84 +1,62 @@
 # Project Handoff — Dynamic Knowledge Retrieval System (RAG)
 
-**Phase Status:** **Phase 5: Implemented — Ready for User Verification** *(Phases 0–4 complete; Phase 5 awaiting independent user verification)*
+**Final Phase Status:** **Phase 6: Implemented — Ready for Final User Verification** *(All Phases 0–6 implemented, evaluated, and documented)*
 
 ---
 
 ## 1. Project Objective
 
-Build a modular, interview-ready Retrieval-Augmented Generation (RAG) system with a FastAPI backend and Streamlit frontend that prevents outdated documents from interfering with current retrieval while preserving historical versions and supporting current, historical, and comparative Q&A with version-aware citations.
+Build a modular, interview-ready Retrieval-Augmented Generation (RAG) system (`FastAPI` + `Streamlit` + `Google Gemini` + `LangChain` + `ChromaDB` + `Sentence Transformers` + `SQLite`) that prevents outdated and future-effective document versions from polluting current answers while preserving historical versions and supporting historical and two-period comparison Q&A with version-aware citations.
 
-## 2. Development Roadmap
+## 2. Completed Development Roadmap
 
 - **Phase 0:** Project setup and environment configuration — **Complete**
 - **Phase 1:** Document ingestion and chunking — **Complete**
 - **Phase 2:** Embeddings, ChromaDB and basic RAG — **Complete**
 - **Phase 3:** Document version management and change detection — **Complete**
 - **Phase 4:** Version-aware RAG, historical retrieval and citations — **Complete**
-- **Phase 5:** Streamlit frontend — **Implemented — Ready for User Verification**
-- **Phase 6:** Testing, evaluation, documentation and final review — Pending
+- **Phase 5:** Streamlit frontend — **Complete**
+- **Phase 6:** Testing, evaluation and final documentation — **Implemented — Ready for Final User Verification**
 
-## 3. Completed Phase 5 Functionality
+## 3. Audit Fixes & Phase 6 Deliverables
 
-- **Frontend Theme & Config (`.streamlit/config.toml`, `.env.example`):** Native light theme (`primaryColor = "#1D4ED8"`, neutral surfaces, dark text) and non-sensitive frontend configuration (`BACKEND_API_URL`, `API_TIMEOUT_SECONDS`, `HEALTH_TIMEOUT_SECONDS`).
-- **Centralised API Client (`frontend/api_client.py`):** Wraps all FastAPI endpoints (`/health`, `/documents`, `/documents/upload`, `/documents/{id}`, `/documents/{id}/versions`, `/documents/{id}/current`, `/documents/{id}/index`, `/documents/{id}/versions/{vid}/index`, `/documents/{id}/monitor`, `/sync/refresh`, `/sync/status`, `/query/ask`, `/query/search`), translates HTTP/connection/timeout/JSON failures into safe `BackendAPIError`s, avoids auto-retrying uploads after timeout, and never reads or exposes `GEMINI_API_KEY`.
-- **Application Entrypoint (`frontend/app.py`):** Sidebar navigation between `Knowledge Assistant` (default) and `Document Management`, live backend status badge with retry button, brief caching of healthy checks only, and document list cache invalidation on mutations.
-- **Knowledge Assistant (`frontend/views/knowledge_assistant.py`, `frontend/components/citations.py`):**
-  - Query mode controls (`Automatic`, `Current`, `Historical` with 1 date input, `Comparison` with 2 distinct date inputs).
-  - Document filter multiselect (with short-ID disambiguation for identical titles), `Top-K` slider (`1`–`20`), and Clear Conversation button.
-  - Persistent display-only chat history (`st.session_state`), empty-KB navigation prompt, prominent `st.warning` freshness alerts, distinct status rendering (`answered`, `insufficient_context`, `clarification_required`, `conflicting_information`, `unverified_answer`), and safe expandable source citation cards (`st.text` for untrusted excerpts).
-- **Document Management (`frontend/views/document_management.py`):**
-  - Knowledge base metrics calculated strictly from backend responses.
-  - Tabbed UI for Documents & Version History (`Current`, `Historical`, `Future-Effective (Scheduled)`, `Pending`, `Failed`), Retry Indexing & Publish buttons, Batch New Document Uploads, New Version Uploads for existing logical documents, Monitored File Registration (`data/monitored/`), and Manual Synchronisation.
+- **Issues Identified & Resolved During Phase 6 Audit:**
+  1. `evaluation/metrics.py`: Citation tags such as `[S2]` previously matched numeric stale fact checks (e.g., `"2"` days); stripped `[S1]`/`[S2]` tags and ISO dates before checking numeric facts.
+  2. `evaluation/metrics.py` & `run_evaluation.py`: `evaluate_citations` checked the truncated 300-char `CitationSource.excerpt` rather than full cited chunk text, falsely penalizing longer chunks; resolved full `chunk_texts_by_id` for accurate support verification.
+  3. `backend/app/retrieval/temporal.py`: Added `"present"` keyword to `_CURRENT_CUE_RE` for paraphrased current queries.
+  4. `frontend/views/document_management.py`: Added a clarifying caption under the registered documents table explaining that versions live inside each logical document family.
+- **Evaluation Suite (`evaluation/`):**
+  - **Dataset (`evaluation/dataset/`):** 4 logical document families (`employee_leave_policy`, `travel_reimbursement_policy`, `it_security_policy`, `remote_work_policy`), 12 synthetic files across `.txt`, `.docx`, and 2-page `.pdf` (16 indexed chunks, fixed reference date `2026-12-11`, including future-effective `2027-02-01` and multi-update `2025`), and 30 questions in `questions.json`.
+  - **Baseline (`evaluation/baseline.py`):** Traditional RAG baseline searching all published & indexed versions without effective-date filtering, sharing identical corpus, embeddings, `TOP_K`, context budget, Gemini model, and citation validation.
+  - **Metrics & Runner (`evaluation/metrics.py`, `evaluation/run_evaluation.py`):** Supports offline `--mode retrieval`, live `--mode full`, `--limit`, `--delay`, and `--resume` inside strictly isolated temp storage.
+  - **Demo Seeder (`scripts/seed_demo_data.py`):** Idempotent seeding of 2024/2025/2026 Leave Policy versions requiring explicit `--confirm` or `--demo-dir`.
 
-## 4. Backend Modifications
+## 4. Measured Evaluation Summary (2026-12-11, Fixed Ref `2026-12-11`)
 
-None required. The existing Phase 0–4 FastAPI endpoints already exposed every metadata field, applicability flag, warning, retry hook, sync endpoint, and query mode needed by the frontend.
+- **Retrieval Comparison (30/30 questions completed):**
+  - Evidence Recall@5: Baseline `1.0000` (24/24) vs. Version-Aware `0.9583` (24/24) *(Q013 triggered year clarification)*
+  - Metadata Version Selection Accuracy: Version-Aware `96.4%` (`27/28`)
+  - **Stale / Ineligible Retrieval Rate:** Baseline **`100.0%` (`28/28`)** vs. Version-Aware **`0.0%` (`0/28`)**
+  - Future-Effective Leakage Rate: Baseline `71.4%` (`20/28`) vs. Version-Aware **`0.0%` (`0/28`)**
+  - Version Selection Latency: mean `3.57 ms` (median `2.69 ms`, min `0.17 ms`, max `11.52 ms`)
+  - Retrieval Latency: Baseline mean `76.89 ms` vs. Version-Aware mean `75.60 ms`
+- **Live Answer Comparison (`gemini-3.5-flash-lite`, 30/30 questions completed, `--delay 4.5`):**
+  - Answer Accuracy (Answerable, n=24): Baseline `95.8%` (`23/24`) vs. Version-Aware `95.8%` (`23/24`) *(Baseline failed Q022; Version-Aware returned `clarification_required` on Q013)*
+  - Stale Answer Rate (n=24): Baseline `0.0%` (`0/24`) vs. Version-Aware `0.0%` (`0/24`)
+  - Temporal Clarification Accuracy (n=2): Baseline `0.0%` (`0/2`) vs. Version-Aware **`100.0%` (`2/2`)**
+  - Citation Version Validity: Baseline `95.8%` (`23/24`) vs. Version-Aware **`100.0%` (`23/23`)**
+  - Citation Evidence Support: Baseline `100.0%` (`23/23`) vs. Version-Aware **`100.0%` (`23/23`)**
+  - Abstention Accuracy (Unsupported, n=4): Baseline `100.0%` (`4/4`) vs. Version-Aware **`100.0%` (`4/4`)**
+  - Unnecessary Abstention Rate (n=30): Baseline `3.3%` (`1/30`) vs. Version-Aware **`0.0%` (`0/30`)**
+  - Total End-to-End Latency: Baseline mean `3952.96 ms` (median `2579.31 ms`) vs. Version-Aware mean `3790.57 ms` (median `2158.39 ms`)
 
-## 5. Files Created and Modified in Phase 5
+## 5. Final Verification & Repo Readiness
 
-- **Created:**
-  - `.streamlit/config.toml`
-  - `frontend/__init__.py`
-  - `frontend/api_client.py`
-  - `frontend/app.py`
-  - `frontend/components/__init__.py`
-  - `frontend/components/citations.py`
-  - `frontend/views/__init__.py`
-  - `frontend/views/knowledge_assistant.py`
-  - `frontend/views/document_management.py`
-  - `tests/test_frontend_api_client.py`
-  - `tests/test_frontend.py`
-- **Modified:**
-  - `requirements.txt` (added `streamlit==1.68.0`, `requests==2.34.2`)
-  - `.env.example` (added `BACKEND_API_URL`, `API_TIMEOUT_SECONDS`, `HEALTH_TIMEOUT_SECONDS`)
-  - `README.md`
-  - `docs/ARCHITECTURE.md`
-  - `docs/PROJECT_HANDOFF.md`
+- **Automated tests (`.\.venv\Scripts\python.exe -m pytest -v`):** **130 passed, 0 failed, 1 skipped** (`131 collected`, optional `tests/test_embedding_smoke.py` skipped unless `RUN_EMBEDDING_SMOKE=1`), executed in `65.94s` after final code edit.
+- **Dependency check (`.\.venv\Scripts\python.exe -m pip check`):** `No broken requirements found.`
+- **Live persistence & UI check:** Verified `scripts/seed_demo_data.py --demo-dir` idempotency, live Uvicorn + Streamlit HTTP workflows, Version 4 (`2026-12-01`, `26` leaves) update, Uvicorn restart persistence (`26` current / `18` historical in 2024), and graceful offline error handling.
+- **Known Limitations:** Real browser screenshots in Chrome/Edge were not captured automatically in this session (`docs/screenshots/` not populated); Streamlit UI behaviour was verified via `AppTest` and live headless `streamlit run` against Uvicorn. `.gitignore` excludes `.env`, `.venv/`, runtime SQLite DBs, `data/`, caches, and `.streamlit/secrets.toml`, while keeping committed evaluation datasets and safe reports tracked. `rg` was unavailable in PowerShell; repository secret scan ran via PowerShell `Select-String` and git diff inspection with zero leaked keys found.
 
-## 6. Dependencies Introduced
+## 6. Reproducible Startup & Test Commands
 
-- `streamlit==1.68.0`
-- `requests==2.34.2`
-- `.\.venv\Scripts\python.exe -m pip check` -> `No broken requirements found.`
-
-## 7. Actual Verification Results
-
-- **Automated tests (`.\.venv\Scripts\python.exe -m pytest -v`):**
-  - Phase 5 API client unit tests (`tests/test_frontend_api_client.py`) and Streamlit `AppTest` UI tests (`tests/test_frontend.py`) + all Phase 0–4 backend tests verified passing after final edit (`121 passed, 0 failed, 1 skipped` optional `test_embedding_smoke.py`).
-- **Live end-to-end verification (live `Uvicorn` + live `Streamlit` HTTP servers + real `all-MiniLM-L6-v2` + ChromaDB + `gemini-3.5-flash-lite` on `2026-12-11`):**
-  - Verified batch upload + v2/v3 version uploads (`published`, v3 `is_currently_applicable=True`).
-  - Verified live Streamlit `AppTest` over TCP HTTP against Uvicorn:
-    - Current (`24` leaves, V3 `2026-01-01`), Auto 2025 (`21` leaves, V2 `2025-01-01`), Insufficient info (`insufficient_context`), Explicit Historical `2024-06-15` (`18` leaves, V1 `2024-01-01`), and Comparison `2024-06-15 vs 2026-06-15` (`18 [S1]` to `24 [S2]`).
-    - Verified monitored file registration (`change_detected`), manual `POST /sync/refresh` (`updated=1`), Document Management navigation, and graceful backend-offline error display + disabled `chat_input`.
-
-## 8. Known Limitations
-
-- Visual interactive browser screenshots of the running Streamlit web page in Chrome/Edge were not captured in this session (verification covered headless `streamlit run` HTTP health + Streamlit `AppTest` against live Uvicorn).
-- Conversation history is frontend display-only (`st.session_state`); no multi-turn conversation memory is sent to the backend.
-- The application cannot detect external document changes outside uploaded documents and registered files inside `data/monitored/`.
-- Single-user local deployment without authentication.
-
-## 9. Pending Phase 6 Tasks
-
-1. Formal RAG evaluation comparing basic RAG vs. version-aware RAG, documentation review, and final portfolio polish.
+See [README.md](file:///D:/Dynamic%20Knowledge%20Retrieval%20System%20(RAG)/README.md) and [DEMO_GUIDE.md](file:///D:/Dynamic%20Knowledge%20Retrieval%20System%20(RAG)/docs/DEMO_GUIDE.md) for full PowerShell commands, demo walkthrough, and interview Q&A.

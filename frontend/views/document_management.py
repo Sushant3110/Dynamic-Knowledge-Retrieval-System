@@ -79,6 +79,9 @@ def _render_documents_and_versions_tab(
         for doc in documents
     ]
     st.dataframe(pd.DataFrame(table_rows), width="stretch", hide_index=True)
+    st.caption(
+        "Each row is a logical document family. Multiple historical, current, or future versions live inside that same document—select it below to inspect its complete Version History."
+    )
 
     option_map = build_document_option_labels(documents)
     selected_label = st.selectbox(

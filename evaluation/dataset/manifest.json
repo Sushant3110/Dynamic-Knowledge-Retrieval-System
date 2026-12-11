@@ -1,0 +1,114 @@
+{
+  "dataset_name": "Dynamic Knowledge Retrieval Synthetic Evaluation Dataset",
+  "evaluation_reference_date": "2026-12-11",
+  "documents": [
+    {
+      "document_key": "employee_leave_policy",
+      "title": "Employee Leave Policy",
+      "versions": [
+        {
+          "version_number": 1,
+          "file_path": "documents/employee_leave_policy_2024.txt",
+          "file_type": "txt",
+          "effective_from": "2024-01-01",
+          "is_future_relative_to_eval_date": false
+        },
+        {
+          "version_number": 2,
+          "file_path": "documents/employee_leave_policy_2025.docx",
+          "file_type": "docx",
+          "effective_from": "2025-01-01",
+          "is_future_relative_to_eval_date": false
+        },
+        {
+          "version_number": 3,
+          "file_path": "documents/employee_leave_policy_2026.pdf",
+          "file_type": "pdf",
+          "effective_from": "2026-01-01",
+          "is_future_relative_to_eval_date": false
+        },
+        {
+          "version_number": 4,
+          "file_path": "documents/employee_leave_policy_2027_future.txt",
+          "file_type": "txt",
+          "effective_from": "2027-02-01",
+          "is_future_relative_to_eval_date": true
+        }
+      ]
+    },
+    {
+      "document_key": "travel_reimbursement_policy",
+      "title": "Travel Reimbursement Policy",
+      "versions": [
+        {
+          "version_number": 1,
+          "file_path": "documents/travel_reimbursement_2024.txt",
+          "file_type": "txt",
+          "effective_from": "2024-01-01",
+          "is_future_relative_to_eval_date": false
+        },
+        {
+          "version_number": 2,
+          "file_path": "documents/travel_reimbursement_2025.docx",
+          "file_type": "docx",
+          "effective_from": "2025-01-01",
+          "is_future_relative_to_eval_date": false
+        },
+        {
+          "version_number": 3,
+          "file_path": "documents/travel_reimbursement_2026.pdf",
+          "file_type": "pdf",
+          "effective_from": "2026-01-01",
+          "is_future_relative_to_eval_date": false
+        }
+      ]
+    },
+    {
+      "document_key": "it_security_policy",
+      "title": "IT Security Policy",
+      "versions": [
+        {
+          "version_number": 1,
+          "file_path": "documents/it_security_policy_2024.txt",
+          "file_type": "txt",
+          "effective_from": "2024-01-01",
+          "is_future_relative_to_eval_date": false
+        },
+        {
+          "version_number": 2,
+          "file_path": "documents/it_security_policy_2026.pdf",
+          "file_type": "pdf",
+          "effective_from": "2026-01-01",
+          "is_future_relative_to_eval_date": false
+        }
+      ]
+    },
+    {
+      "document_key": "remote_work_policy",
+      "title": "Remote Work Policy",
+      "versions": [
+        {
+          "version_number": 1,
+          "file_path": "documents/remote_work_policy_2024.txt",
+          "file_type": "txt",
+          "effective_from": "2024-01-01",
+          "is_future_relative_to_eval_date": false
+        },
+        {
+          "version_number": 2,
+          "file_path": "documents/remote_work_policy_2025_jan.docx",
+          "file_type": "docx",
+          "effective_from": "2025-01-01",
+          "is_future_relative_to_eval_date": false
+        },
+        {
+          "version_number": 3,
+          "file_path": "documents/remote_work_policy_2025_jul.txt",
+          "file_type": "txt",
+          "effective_from": "2025-07-01",
+          "is_future_relative_to_eval_date": false
+        }
+      ]
+    }
+  ]
+}

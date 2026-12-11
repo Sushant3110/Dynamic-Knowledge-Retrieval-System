@@ -1,0 +1,14 @@
+Information Technology Security Policy (2024)
+Effective Date: 2024-01-01
+
+1. Purpose
+These rules protect corporate systems, email accounts, and source code repositories against unauthorized access.
+
+2. Password Complexity and Length
+Every employee corporate account must enforce a minimum password length of 8 characters containing uppercase, lowercase, and numeric symbols. Passwords cannot match the previous three passwords.
+
+3. Password Reset Interval
+All user passwords must be rotated every 90 days according to the mandatory password reset interval enforced by directory services.
+
+4. Workstation Locking
+Employees must lock unattended laptops whenever stepping away and enable full-disk encryption on issued machines.
